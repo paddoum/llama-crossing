@@ -57,6 +57,9 @@ mission (levels 4 to 6 made easier and worth more points, client, 26 November). 
 `127.0.0.1` over http), else it is ignored. Without these parameters, the game plays as before. The code is in
 `js/explorer.js`.
 
+With `&auto=1` as well (the app's standalone game link, `/login?…&to=crossing`), there is no button: at the end of
+each level, won or lost, the result shows for 2.5 seconds, then the game goes back to the return address by itself.
+
 ## Controls
 
 - **Phone:** drag anywhere to steer (relative drag — the boat moves by how far your finger travels). **Tap** to spit.

@@ -4,7 +4,7 @@
 import { LEVELS } from './levels.js';
 import { Session } from './game.js';
 import { loadProgress, saveProgress } from './storage.js';
-import { addReturnButtons, readExplorerLink } from './explorer.js';
+import { AUTO_RETURN_DELAY, addReturnButtons, readExplorerLink, returnHref } from './explorer.js';
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = ['title', 'levels', 'paused', 'complete', 'gameover'];
@@ -27,8 +27,12 @@ export class App {
     this.bind();
     // Opened from the Explorer Quest app: a way back to it, with the level reached, on every menu
     const link = readExplorerLink(window.location.search);
-    this.updateReturn = link
+    this.updateReturn = link && !link.auto
       ? addReturnButtons(link, SCREENS.map((s) => 'screen-' + s), () => this.progress)
+      : () => {};
+    // Opened on its own (auto=1): no button, the game goes back to the app by itself at the end of each level
+    this.autoReturn = link && link.auto
+      ? () => setTimeout(() => window.location.replace(returnHref(link, this.progress)), AUTO_RETURN_DELAY)
       : () => {};
     this.updateMuteLabel();
     this.show('title');
@@ -154,6 +158,7 @@ export class App {
     $('btn-next').classList.toggle('hidden', isLast);
     this.show('complete');
     this.sfx.stopAmbient();
+    this.autoReturn();
   }
 
   finishLost() {
@@ -161,6 +166,7 @@ export class App {
     $('gameover-info').textContent = `${Math.round(s.progress() * 100)}% of the way across ${s.level.name}.`;
     this.show('gameover');
     this.sfx.stopAmbient();
+    this.autoReturn();
   }
 
   // --- loop hooks ---

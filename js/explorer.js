@@ -15,13 +15,21 @@ export function toAppReturn(value) {
   return isApp ? url : null;
 }
 
-/** Returns the run and the return address the app gave, or null when the game wasn't opened from the app. */
+/**
+ * Returns the run and the return address the app gave, or null when the game wasn't opened from the app. `auto` (from
+ * `auto=1`) is set when the app opened the game on its own, outside the quest: the game then goes back by itself at the
+ * end of each level, with no "Back to the Explorer Quest" button.
+ */
 export function readExplorerLink(search) {
   const params = new URLSearchParams(search);
   const session = Number(params.get('session'));
   const back = toAppReturn(params.get('return'));
-  return Number.isInteger(session) && session > 0 && back ? { session, back } : null;
+  const auto = params.get('auto') === '1';
+  return Number.isInteger(session) && session > 0 && back ? { session, back, auto } : null;
 }
+
+/** How long a level's result shows before the game goes back to the app by itself, in milliseconds. */
+export const AUTO_RETURN_DELAY = 2500;
 
 /** Returns the highest level completed (1-based), from the saved progress's stars, or 0 for none. */
 export function highestLevelDone(progress) {
